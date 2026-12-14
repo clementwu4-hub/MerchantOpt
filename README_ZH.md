@@ -8,7 +8,7 @@
 [![License](https://img.shields.io/badge/License-Apache--2.0-green.svg)](LICENSE)
 [![MerchantBench](https://img.shields.io/badge/Benchmark%201-MerchantBench%20(1688%20%C3%97%20ZJU)-orange.svg)](https://github.com/KhanCold/merchantbench)
 [![Vending-Bench](https://img.shields.io/badge/Benchmark%202-Prosus%20Vending--Bench%20v3-brightgreen.svg)](https://github.com/ProsusAI/vending-bench)
-[![CI](https://img.shields.io/badge/CI-GitHub%20Actions-2088FF.svg)](.github/workflows/ci.yml)
+[![CI](https://github.com/clementwu4-hub/MerchantOpt/actions/workflows/ci.yml/badge.svg)](https://github.com/clementwu4-hub/MerchantOpt/actions/workflows/ci.yml)
 
 **MerchantOpt** 是一个面向权威商业智能体评测基准的**模型无关、零先知泄露开源工程优化框架**。通过统一的 `Core + BenchmarkAdapter` 架构，已在**两大形态截然不同的未修改权威商业基准**上完成全链路实测与消融验证：
 
@@ -39,8 +39,10 @@
 
 | 模型 | `Bare ReAct` 得分 | **`MerchantOpt` 得分** | 框架增益 | 总利润 (`Bare → Opt`) | 滞销积压 (`Bare → Opt`) | LLM 调用 | CFO 拦险 |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`deepseek-chat`** | €2,984.98 | **€3,244.53** | **+8.7%** *(3 种子均值 **+37.8%**)* | €1,740.88 → **€1,797.18** | €255.90 → **€52.65 (-79.4%)** | 291 → **234 (-19.6%)** | 0 |
-| **`deepseek-reasoner`** | €2,424.77 | **€4,236.27** | **+74.7% (+€1,811.50)** | €2,144.07 → **€3,252.77 (+51.7%)** | €1,219.30 → **€516.50 (-57.6%)** | 235 → **193 (-17.9%)** | **4** |
+| **`deepseek-chat`** *(Harness v1)* | €2,984.98 | **€3,244.53** | **+8.7%** *(3 种子均值 **+37.8%**)* | €1,740.88 → **€1,797.18** | €255.90 → **€52.65 (-79.4%)** | 291 → **234 (-19.6%)** | 0 |
+| **`deepseek-reasoner`** *(Harness v2 ROP)* | €2,424.77 | **€4,236.27** | **+74.7% (+€1,811.50)** | €2,144.07 → **€3,252.77 (+51.7%)** | €1,219.30 → **€516.50 (-57.6%)** | 235 → **193 (-17.9%)** | **4** |
+
+> *实验口径说明*：两行均严格限定 22 个官方工具且零先知泄露；其中 `deepseek-chat` 使用 Harness v1（账本 + CFO + 终期清库），`deepseek-reasoner` 使用 Harness v2（叠加动态 ROP 与营销/多样性遥测）。
 
 **对标 Prosus 官方 30 天 `seed=1` 前沿模型排行榜（严格 22 工具）**：
 - `Claude Haiku 5.5`：`€1,750.94`
@@ -108,7 +110,7 @@ Copy-Item .env.example .env
 git clone --depth 1 https://github.com/KhanCold/merchantbench.git benchmarks/merchantbench
 git clone --depth 1 https://github.com/ProsusAI/vending-bench.git benchmarks/vending_bench
 
-# 3. 运行全部 11 项跨基准单元测试（零 API 消耗）
+# 3. 运行全部 12 项跨基准单元测试（零 API 消耗）
 .venv\Scripts\python.exe -m unittest discover -s tests -p "test_*.py" -v
 
 # 4. 运行双基准实测、多种子、跨模型与 90 天耐力压测

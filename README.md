@@ -8,7 +8,7 @@
 [![License](https://img.shields.io/badge/License-Apache--2.0-green.svg)](LICENSE)
 [![MerchantBench](https://img.shields.io/badge/Benchmark%201-MerchantBench%20(1688%20%C3%97%20ZJU)-orange.svg)](https://github.com/KhanCold/merchantbench)
 [![Vending-Bench](https://img.shields.io/badge/Benchmark%202-Prosus%20Vending--Bench%20v3-brightgreen.svg)](https://github.com/ProsusAI/vending-bench)
-[![CI](https://img.shields.io/badge/CI-GitHub%20Actions-2088FF.svg)](.github/workflows/ci.yml)
+[![CI](https://github.com/clementwu4-hub/MerchantOpt/actions/workflows/ci.yml/badge.svg)](https://github.com/clementwu4-hub/MerchantOpt/actions/workflows/ci.yml)
 
 **MerchantOpt** is a **model-agnostic, zero-oracle-leakage open-source optimization harness** for autonomous commercial LLM agents. Through a unified `Core + BenchmarkAdapter` architecture, it delivers multiplicative profit, survival, and token-efficiency gains across **two fundamentally different untouched third-party benchmarks**:
 
@@ -39,8 +39,10 @@ Proving **model-agnostic multiplicative scaling** across both a fast chat model 
 
 | Model | `Bare ReAct` Score | **`MerchantOpt` Score** | Harness Lift | Profit (`Bare → Opt`) | Unsold Drag (`Bare → Opt`) | LLM Calls | CFO Saves |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`deepseek-chat`** | €2,984.98 | **€3,244.53** | **+8.7%** *(3-seed: **+37.8%**)* | €1,740.88 → **€1,797.18** | €255.90 → **€52.65 (-79.4%)** | 291 → **234 (-19.6%)** | 0 |
-| **`deepseek-reasoner`** | €2,424.77 | **€4,236.27** | **+74.7% (+€1,811.50)** | €2,144.07 → **€3,252.77 (+51.7%)** | €1,219.30 → **€516.50 (-57.6%)** | 235 → **193 (-17.9%)** | **4** |
+| **`deepseek-chat`** *(Harness v1)* | €2,984.98 | **€3,244.53** | **+8.7%** *(3-seed: **+37.8%**)* | €1,740.88 → **€1,797.18** | €255.90 → **€52.65 (-79.4%)** | 291 → **234 (-19.6%)** | 0 |
+| **`deepseek-reasoner`** *(Harness v2 ROP)* | €2,424.77 | **€4,236.27** | **+74.7% (+€1,811.50)** | €2,144.07 → **€3,252.77 (+51.7%)** | €1,219.30 → **€516.50 (-57.6%)** | 235 → **193 (-17.9%)** | **4** |
+
+> *Methodological note*: Both rows use strictly the exact 22 official MCP tools with zero oracle leakage; `deepseek-chat` trials ran Harness v1 (Ledger + CFO + Cash Conversion) whereas `deepseek-reasoner` ran Harness v2 (+Dynamic ROP & Marketing/Choice telemetry).
 
 **Comparison vs Prosus Published 30-Day Frontier Leaderboard (`seed=1`, exact 22 tools)**:
 - `Claude Haiku 5.5`: `€1,750.94`
@@ -132,7 +134,7 @@ cp .env.example .env
 git clone --depth 1 https://github.com/KhanCold/merchantbench.git benchmarks/merchantbench
 git clone --depth 1 https://github.com/ProsusAI/vending-bench.git benchmarks/vending_bench
 
-# 3. Run all 11 unit tests (no API key required)
+# 3. Run all 12 unit tests (no API key required)
 python -m unittest discover -s tests -p "test_*.py" -v
 
 # 4. Run MerchantBench evaluations & ablation suites
@@ -151,6 +153,8 @@ python scripts/build_merchantopt_dashboard.py
 ```
 
 ### MerchantBench Official Container Submission
+
+Make sure `benchmarks/merchantbench` is cloned first (Step 2 above) so the public SDK is copied into the container:
 
 ```bash
 docker build -t merchant-opt:v1.0 .

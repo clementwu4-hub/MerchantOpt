@@ -1,6 +1,8 @@
 # Official MerchantBench-compatible submission container for MerchantOpt.
+# Prerequisite: clone official MerchantBench into benchmarks/merchantbench first
+#   (see benchmarks/README.md) so the public SDK is available locally.
 # Build from repository root:
-#   docker build -t merchant-opt:v0.5 .
+#   docker build -t merchant-opt:v1.0 .
 FROM python:3.11-slim
 
 WORKDIR /app

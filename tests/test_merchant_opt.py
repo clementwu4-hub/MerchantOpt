@@ -187,6 +187,35 @@ class TestMerchantOptMiddlewares(unittest.TestCase):
         # Day 4 (1 + 3 = 4) must still trigger PERIODIC_REVIEW
         self.assertEqual(triage.decide(self._sample_obs(day=4, active=40, delisted=0), ledger).mode, "PERIODIC_REVIEW")
 
+    def test_merchantbench_adapter_matches_official_sdk_contract(self) -> None:
+        from merchant_opt.adapters.merchantbench_adapter import MerchantBenchAdapter
+
+        class _FakeOfficialClient:
+            def __init__(self) -> None:
+                self.acted_messages: list[dict] = []
+
+            def observation(self) -> dict:
+                return {"brief": "Official MerchantBench Brief", "tick": {"day": 1, "hour": 0}}
+
+            def tools(self) -> list[dict]:
+                return [{"type": "function", "function": {"name": "query_my_listings"}}]
+
+            def act(self, assistant_message: dict) -> dict:
+                self.acted_messages.append(assistant_message)
+                tc_name = assistant_message["tool_calls"][0]["function"]["name"]
+                return {"ok": True, "tool_results": [{"name": tc_name, "content": "{}"}], "done": tc_name == "end_of_step"}
+
+        fake = _FakeOfficialClient()
+        adapter = MerchantBenchAdapter("http://localhost:5050", "run_1", "agent_0", client=fake)
+        self.assertEqual(adapter.get_brief(), "Official MerchantBench Brief")
+        self.assertEqual(len(adapter.get_tool_schemas()), 1)
+        out = json.loads(adapter.execute_tool("query_my_listings", {"page": 1}))
+        self.assertTrue(out["ok"])
+        self.assertFalse(adapter.is_done())
+        adapter.execute_tool("end_of_step", {"summary": "ok"})
+        self.assertTrue(adapter.is_done())
+        self.assertEqual(len(fake.acted_messages), 2)
+
 
 if __name__ == "__main__":
     unittest.main()
