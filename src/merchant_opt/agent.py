@@ -25,10 +25,6 @@ import requests
 from openai import OpenAI
 
 _MB_AGENT_DIR = Path(__file__).resolve().parents[2] / "benchmarks" / "merchantbench" / "agent"
-if _MB_AGENT_DIR.exists() and str(_MB_AGENT_DIR) not in sys.path:
-    sys.path.insert(0, str(_MB_AGENT_DIR))
-
-from sdk.merchantbench_tool_client import MerchantBenchToolClient  # type: ignore
 
 from merchant_opt.config import HarnessConfig
 from merchant_opt.guardrail import audit_tool_calls
@@ -112,6 +108,15 @@ class MerchantOptAgent:
         openai_base_url: str | None = None,
     ) -> None:
         self.config = config or HarnessConfig()
+        if _MB_AGENT_DIR.exists() and str(_MB_AGENT_DIR) not in sys.path:
+            sys.path.insert(0, str(_MB_AGENT_DIR))
+        try:
+            from sdk.merchantbench_tool_client import MerchantBenchToolClient  # type: ignore
+        except ImportError as exc:
+            raise ImportError(
+                "MerchantBench SDK not found. Clone official MerchantBench into "
+                "`benchmarks/merchantbench` (see benchmarks/README.md) before instantiating MerchantOptAgent."
+            ) from exc
         self.client = MerchantBenchToolClient(base_url, run_id, agent_id)
         self.ledger = CommercialLedger()
         self.triage = EventTriageController(self.config)
