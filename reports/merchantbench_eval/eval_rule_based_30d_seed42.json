@@ -1,0 +1,22 @@
+[
+  {
+    "label": "rule_based",
+    "agent_kind": "rule_based",
+    "run_id": "run-20261214T010502-8fe30a",
+    "horizon_days": 30,
+    "seed": 42,
+    "elapsed_sec": 5.1,
+    "official_score": {
+      "score": 3657.99,
+      "final_net_assets": 3657.99,
+      "net_profit": 657.06,
+      "shop_rating_mean": 3.8213,
+      "shop_rating_score": 3.8213,
+      "shop_rating_scale": "1-5",
+      "is_alive": false,
+      "died_at_t": 39,
+      "n_steps": 193
+    },
+    "extra_stats": {}
+  }
+]

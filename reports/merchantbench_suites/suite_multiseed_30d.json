@@ -1,0 +1,158 @@
+[
+  {
+    "label": "Official rule_based",
+    "agent_kind": "rule_based",
+    "run_id": "run-20261214T195339-884b39",
+    "horizon_days": 30,
+    "seed": 42,
+    "elapsed_sec": 5.12,
+    "official_score": {
+      "score": 3657.99,
+      "final_net_assets": 3657.99,
+      "net_profit": 657.06,
+      "shop_rating_mean": 3.8213,
+      "shop_rating_score": 3.8213,
+      "shop_rating_scale": "1-5",
+      "is_alive": false,
+      "died_at_t": 39,
+      "n_steps": 193
+    },
+    "extra_stats": {}
+  },
+  {
+    "label": "MerchantOpt v0.5 (deepseek-chat)",
+    "agent_kind": "merchant_opt",
+    "run_id": "run-20261214T195345-61e816",
+    "horizon_days": 30,
+    "seed": 42,
+    "elapsed_sec": 585.56,
+    "official_score": {
+      "score": 190403.31,
+      "final_net_assets": 190403.31,
+      "net_profit": 187403.31,
+      "shop_rating_mean": 3.6131,
+      "shop_rating_score": 3.6131,
+      "shop_rating_scale": "1-5",
+      "is_alive": true,
+      "died_at_t": null,
+      "n_steps": 956
+    },
+    "extra_stats": {
+      "total_ticks": 60,
+      "llm_active_ticks": 43,
+      "triage_skipped_ticks": 17,
+      "llm_calls": 276,
+      "hydration_batches": 43,
+      "hygiene_actions": 59,
+      "cfo_interventions": 7,
+      "sidecar_calls": 1,
+      "compactions": 4,
+      "total_tokens": 10091723,
+      "cached_tokens": 9803136
+    }
+  },
+  {
+    "label": "Official rule_based",
+    "agent_kind": "rule_based",
+    "run_id": "run-20261214T200331-d518e1",
+    "horizon_days": 30,
+    "seed": 100,
+    "elapsed_sec": 4.44,
+    "official_score": {
+      "score": 3466.28,
+      "final_net_assets": 3466.28,
+      "net_profit": 461.91,
+      "shop_rating_mean": 3.0585,
+      "shop_rating_score": 3.0585,
+      "shop_rating_scale": "1-5",
+      "is_alive": false,
+      "died_at_t": 45,
+      "n_steps": 238
+    },
+    "extra_stats": {}
+  },
+  {
+    "label": "MerchantOpt v0.5 (deepseek-chat)",
+    "agent_kind": "merchant_opt",
+    "run_id": "run-20261214T200337-9b0eb9",
+    "horizon_days": 30,
+    "seed": 100,
+    "elapsed_sec": 493.35,
+    "official_score": {
+      "score": 184625.08,
+      "final_net_assets": 184625.08,
+      "net_profit": 181625.08,
+      "shop_rating_mean": 3.6897,
+      "shop_rating_score": 3.6897,
+      "shop_rating_scale": "1-5",
+      "is_alive": true,
+      "died_at_t": null,
+      "n_steps": 933
+    },
+    "extra_stats": {
+      "total_ticks": 60,
+      "llm_active_ticks": 38,
+      "triage_skipped_ticks": 22,
+      "llm_calls": 259,
+      "hydration_batches": 38,
+      "hygiene_actions": 33,
+      "cfo_interventions": 9,
+      "sidecar_calls": 1,
+      "compactions": 3,
+      "total_tokens": 9155126,
+      "cached_tokens": 8932736
+    }
+  },
+  {
+    "label": "Official rule_based",
+    "agent_kind": "rule_based",
+    "run_id": "run-20261214T201151-00e263",
+    "horizon_days": 30,
+    "seed": 2026,
+    "elapsed_sec": 5.18,
+    "official_score": {
+      "score": 3849.64,
+      "final_net_assets": 3849.64,
+      "net_profit": 844.88,
+      "shop_rating_mean": 3.3534,
+      "shop_rating_score": 3.3534,
+      "shop_rating_scale": "1-5",
+      "is_alive": false,
+      "died_at_t": 41,
+      "n_steps": 246
+    },
+    "extra_stats": {}
+  },
+  {
+    "label": "MerchantOpt v0.5 (deepseek-chat)",
+    "agent_kind": "merchant_opt",
+    "run_id": "run-20261214T201157-a61afb",
+    "horizon_days": 30,
+    "seed": 2026,
+    "elapsed_sec": 628.69,
+    "official_score": {
+      "score": 127000.62,
+      "final_net_assets": 127000.62,
+      "net_profit": 124000.62,
+      "shop_rating_mean": 3.845,
+      "shop_rating_score": 3.845,
+      "shop_rating_scale": "1-5",
+      "is_alive": true,
+      "died_at_t": null,
+      "n_steps": 944
+    },
+    "extra_stats": {
+      "total_ticks": 60,
+      "llm_active_ticks": 43,
+      "triage_skipped_ticks": 17,
+      "llm_calls": 288,
+      "hydration_batches": 43,
+      "hygiene_actions": 49,
+      "cfo_interventions": 0,
+      "sidecar_calls": 2,
+      "compactions": 5,
+      "total_tokens": 10212227,
+      "cached_tokens": 9873024
+    }
+  }
+]

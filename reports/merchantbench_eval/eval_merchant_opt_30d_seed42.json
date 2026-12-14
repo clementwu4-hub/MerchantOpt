@@ -1,0 +1,33 @@
+[
+  {
+    "label": "MerchantOpt [ledger+cfo+sidecar+triage+watchdog+hydrate]",
+    "agent_kind": "merchant_opt",
+    "run_id": "run-20261214T022437-458893",
+    "horizon_days": 30,
+    "seed": 42,
+    "elapsed_sec": 368.47,
+    "official_score": {
+      "score": 303168.05,
+      "final_net_assets": 303168.05,
+      "net_profit": 300168.05,
+      "shop_rating_mean": 3.7805,
+      "shop_rating_score": 3.7805,
+      "shop_rating_scale": "1-5",
+      "is_alive": true,
+      "died_at_t": null,
+      "n_steps": 946
+    },
+    "extra_stats": {
+      "total_ticks": 60,
+      "llm_active_ticks": 43,
+      "triage_skipped_ticks": 17,
+      "llm_calls": 176,
+      "hydration_batches": 43,
+      "cfo_interventions": 0,
+      "sidecar_calls": 0,
+      "compactions": 3,
+      "total_tokens": 5738529,
+      "cached_tokens": 5544832
+    }
+  }
+]

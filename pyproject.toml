@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "merchant-opt"
+version = "1.0.0"
+description = "Model-agnostic, zero-oracle-leakage open-source commercial agent optimization harness evaluated on MerchantBench and Prosus Vending-Bench v3"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.10"
+keywords = [
+    "llm-agents",
+    "commercial-agents",
+    "merchantbench",
+    "vending-bench",
+    "agent-harness",
+    "autonomous-commerce",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "requests>=2.31",
+    "openai>=1.40",
+    "python-dotenv>=1.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+merchant-opt-submit = "merchant_opt.submission_entry:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["merchant_opt*"]

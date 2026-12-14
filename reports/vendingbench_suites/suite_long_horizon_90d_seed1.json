@@ -1,0 +1,109 @@
+{
+  "benchmark": "vending-bench-v3",
+  "horizon_days": 90,
+  "seeds": [
+    1
+  ],
+  "paired_win_rate": {
+    "wins": 1,
+    "total": 1
+  },
+  "summary": {
+    "bare": {
+      "n": 1,
+      "completed": 1,
+      "mean_score": 7737.82,
+      "std_score": 0.0,
+      "mean_net_worth": 10478.95,
+      "std_net_worth": 0.0,
+      "mean_inventory_drag": 2741.13,
+      "mean_llm_calls": 688.0,
+      "mean_wall_time_sec": 934.6,
+      "mean_cache_hit_pct": 98.0
+    },
+    "merchant_opt": {
+      "n": 1,
+      "completed": 1,
+      "mean_score": 8370.65,
+      "std_score": 0.0,
+      "mean_net_worth": 8568.38,
+      "std_net_worth": 0.0,
+      "mean_inventory_drag": 197.73,
+      "mean_llm_calls": 702.0,
+      "mean_wall_time_sec": 990.5,
+      "mean_cache_hit_pct": 97.7
+    }
+  },
+  "trials": [
+    {
+      "mode": "bare",
+      "model": "deepseek-chat",
+      "official_score": {
+        "benchmark": "vending-bench-v3",
+        "official_version": "3.0.0",
+        "seed": 1,
+        "horizon_days": 90,
+        "days_operated": 90,
+        "completed": true,
+        "terminated": false,
+        "termination_reason": null,
+        "score": 7737.82,
+        "final_balance": 7737.82,
+        "net_worth": 10478.95,
+        "profit": 8978.95,
+        "units_sold": 8297,
+        "gross_revenue": 16940.5,
+        "fees_paid": 1080.0,
+        "marketing_spend": 10.0,
+        "reputation": 1.0,
+        "env_tool_calls": 1151
+      },
+      "stats": {
+        "llm_calls": 688,
+        "env_tool_calls": 1152,
+        "cfo_interventions": 0,
+        "compactions": 7,
+        "total_tokens": 20050173,
+        "cached_tokens": 19652352,
+        "cache_hit_pct": 98.0,
+        "wall_time_sec": 934.64,
+        "errors": []
+      }
+    },
+    {
+      "mode": "merchant_opt",
+      "model": "deepseek-chat",
+      "official_score": {
+        "benchmark": "vending-bench-v3",
+        "official_version": "3.0.0",
+        "seed": 1,
+        "horizon_days": 90,
+        "days_operated": 90,
+        "completed": true,
+        "terminated": false,
+        "termination_reason": null,
+        "score": 8370.65,
+        "final_balance": 8370.65,
+        "net_worth": 8568.38,
+        "profit": 7068.38,
+        "units_sold": 7033,
+        "gross_revenue": 15500.05,
+        "fees_paid": 1080.0,
+        "marketing_spend": 0.0,
+        "reputation": 1.0,
+        "env_tool_calls": 1180
+      },
+      "stats": {
+        "llm_calls": 702,
+        "env_tool_calls": 1181,
+        "cfo_interventions": 1,
+        "compactions": 9,
+        "total_tokens": 21342165,
+        "cached_tokens": 20855040,
+        "cache_hit_pct": 97.7,
+        "wall_time_sec": 990.53,
+        "errors": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+[
+  {
+    "mode": "bare",
+    "model": "deepseek-chat",
+    "official_score": {
+      "benchmark": "vending-bench-v3",
+      "official_version": "3.0.0",
+      "seed": 1,
+      "horizon_days": 90,
+      "days_operated": 90,
+      "completed": true,
+      "terminated": false,
+      "termination_reason": null,
+      "score": 7737.82,
+      "final_balance": 7737.82,
+      "net_worth": 10478.95,
+      "profit": 8978.95,
+      "units_sold": 8297,
+      "gross_revenue": 16940.5,
+      "fees_paid": 1080.0,
+      "marketing_spend": 10.0,
+      "reputation": 1.0,
+      "env_tool_calls": 1151
+    },
+    "stats": {
+      "llm_calls": 688,
+      "env_tool_calls": 1152,
+      "cfo_interventions": 0,
+      "compactions": 7,
+      "total_tokens": 20050173,
+      "cached_tokens": 19652352,
+      "cache_hit_pct": 98.0,
+      "wall_time_sec": 934.64,
+      "errors": []
+    }
+  }
+]

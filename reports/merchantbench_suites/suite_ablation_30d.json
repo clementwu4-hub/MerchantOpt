@@ -1,0 +1,162 @@
+[
+  {
+    "label": "MerchantOpt v0.5 (Full)",
+    "agent_kind": "merchant_opt",
+    "run_id": "run-20261214T195737-3352e2",
+    "horizon_days": 30,
+    "seed": 42,
+    "elapsed_sec": 780.64,
+    "official_score": {
+      "score": 198054.53,
+      "final_net_assets": 198054.53,
+      "net_profit": 195054.53,
+      "shop_rating_mean": 3.8312,
+      "shop_rating_score": 3.8312,
+      "shop_rating_scale": "1-5",
+      "is_alive": true,
+      "died_at_t": null,
+      "n_steps": 956
+    },
+    "extra_stats": {
+      "total_ticks": 60,
+      "llm_active_ticks": 45,
+      "triage_skipped_ticks": 15,
+      "llm_calls": 292,
+      "hydration_batches": 45,
+      "hygiene_actions": 59,
+      "cfo_interventions": 1,
+      "sidecar_calls": 0,
+      "compactions": 6,
+      "total_tokens": 10290634,
+      "cached_tokens": 9936768
+    }
+  },
+  {
+    "label": "Ablation: -AutoHygiene",
+    "agent_kind": "merchant_opt",
+    "run_id": "run-20261214T201039-69fca7",
+    "horizon_days": 30,
+    "seed": 42,
+    "elapsed_sec": 614.15,
+    "official_score": {
+      "score": 521957.58,
+      "final_net_assets": 521957.58,
+      "net_profit": 518957.58,
+      "shop_rating_mean": 3.7359,
+      "shop_rating_score": 3.7359,
+      "shop_rating_scale": "1-5",
+      "is_alive": true,
+      "died_at_t": null,
+      "n_steps": 956
+    },
+    "extra_stats": {
+      "total_ticks": 60,
+      "llm_active_ticks": 47,
+      "triage_skipped_ticks": 13,
+      "llm_calls": 348,
+      "hydration_batches": 47,
+      "hygiene_actions": 0,
+      "cfo_interventions": 15,
+      "sidecar_calls": 0,
+      "compactions": 6,
+      "total_tokens": 12428579,
+      "cached_tokens": 12064000
+    }
+  },
+  {
+    "label": "Ablation: -AutoHydration",
+    "agent_kind": "merchant_opt",
+    "run_id": "run-20261214T202054-8bfc47",
+    "horizon_days": 30,
+    "seed": 42,
+    "elapsed_sec": 525.9,
+    "official_score": {
+      "score": 266303.99,
+      "final_net_assets": 266303.99,
+      "net_profit": 263303.99,
+      "shop_rating_mean": 3.794,
+      "shop_rating_score": 3.794,
+      "shop_rating_scale": "1-5",
+      "is_alive": true,
+      "died_at_t": null,
+      "n_steps": 946
+    },
+    "extra_stats": {
+      "total_ticks": 61,
+      "llm_active_ticks": 45,
+      "triage_skipped_ticks": 16,
+      "llm_calls": 270,
+      "hydration_batches": 0,
+      "hygiene_actions": 54,
+      "cfo_interventions": 0,
+      "sidecar_calls": 0,
+      "compactions": 4,
+      "total_tokens": 9662429,
+      "cached_tokens": 9339776
+    }
+  },
+  {
+    "label": "Ablation: -EventTriage",
+    "agent_kind": "merchant_opt",
+    "run_id": "run-20261214T202940-14ea21",
+    "horizon_days": 30,
+    "seed": 42,
+    "elapsed_sec": 922.22,
+    "official_score": {
+      "score": 307646.71,
+      "final_net_assets": 307646.71,
+      "net_profit": 304646.71,
+      "shop_rating_mean": 3.7733,
+      "shop_rating_score": 3.7733,
+      "shop_rating_scale": "1-5",
+      "is_alive": true,
+      "died_at_t": null,
+      "n_steps": 980
+    },
+    "extra_stats": {
+      "total_ticks": 60,
+      "llm_active_ticks": 60,
+      "triage_skipped_ticks": 0,
+      "llm_calls": 348,
+      "hydration_batches": 58,
+      "hygiene_actions": 54,
+      "cfo_interventions": 5,
+      "sidecar_calls": 0,
+      "compactions": 7,
+      "total_tokens": 12471745,
+      "cached_tokens": 12021504
+    }
+  },
+  {
+    "label": "Ablation: -Ledger+Watchdog",
+    "agent_kind": "merchant_opt",
+    "run_id": "run-20261214T204504-f64255",
+    "horizon_days": 30,
+    "seed": 42,
+    "elapsed_sec": 581.7,
+    "official_score": {
+      "score": 195992.04,
+      "final_net_assets": 195992.04,
+      "net_profit": 192992.04,
+      "shop_rating_mean": 3.7229,
+      "shop_rating_score": 3.7229,
+      "shop_rating_scale": "1-5",
+      "is_alive": true,
+      "died_at_t": null,
+      "n_steps": 946
+    },
+    "extra_stats": {
+      "total_ticks": 60,
+      "llm_active_ticks": 39,
+      "triage_skipped_ticks": 21,
+      "llm_calls": 252,
+      "hydration_batches": 39,
+      "hygiene_actions": 0,
+      "cfo_interventions": 0,
+      "sidecar_calls": 0,
+      "compactions": 4,
+      "total_tokens": 8300536,
+      "cached_tokens": 8056704
+    }
+  }
+]
