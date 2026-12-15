@@ -32,10 +32,10 @@ class HarnessConfig:
     max_markup_ratio: float = 20.0
     deposit_drop_alert_delta: float = 35.0
 
-    # Model settings
+    # Model settings (180s timeout accommodates long thinking turns on reasoning models)
     model: str = "deepseek-chat"
     temperature: float = 0.2
-    timeout: float = 90.0
+    timeout: float = 180.0
 
     def tag(self) -> str:
         flags = []

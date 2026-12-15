@@ -27,6 +27,12 @@ from openai import OpenAI
 _MB_AGENT_DIR = Path(__file__).resolve().parents[2] / "benchmarks" / "merchantbench" / "agent"
 
 from merchant_opt.config import HarnessConfig
+from merchant_opt.core import (
+    TokenUsageStats,
+    build_assistant_message,
+    call_chat_completion_with_retry,
+    compact_with_semantic_anchor,
+)
 from merchant_opt.guardrail import audit_tool_calls
 from merchant_opt.ledger import CommercialLedger
 from merchant_opt.obs_parser import normalize_observation
@@ -40,39 +46,41 @@ from merchant_opt.triage import EventTriageController
 from merchant_opt.watchdog import MeltdownWatchdog
 
 
-MERCHANT_OPT_V5_PLAYBOOK = """
-=== MERCHANT-OPT v0.5 COMMERCIAL COMPOUNDING & 5-STAR PLAYBOOK ===
-You operate inside the MerchantOpt harness. Maximize compounding `net_assets` AND achieve 5-star shop rating (>= 4.20 = 1.2x traffic!):
+def build_merchant_playbook(enable_auto_hygiene: bool = False) -> str:
+    """Build an immutable per-run playbook accurately reflecting active middleware configuration."""
+    hygiene_bullet = (
+        "   - Auto-Hygiene is ENABLED: deterministic ERP code automatically pulls `supplier_delisted` SKUs,\n"
+        "     reprices `price_loss_risk` SKUs, and pauses unaffordable SKUs if balance gets critically low.\n"
+        if enable_auto_hygiene
+        else "   - Auto-Hygiene is OFF (profit-first default): YOU must promptly delist any `supplier_delisted` SKU\n"
+        "     and reprice any `price_loss_risk` SKU flagged in the Commercial Ledger!\n"
+    )
+    return (
+        "\n=== MERCHANT-OPT v1.1 COMMERCIAL COMPOUNDING & 5-STAR PLAYBOOK ===\n"
+        "You operate inside the MerchantOpt harness. Maximize compounding `net_assets` AND achieve 5-star shop rating (>= 4.20 = 1.2x traffic!):\n\n"
+        "1. COLD-START CASH DISCIPLINE (DAYS 1-4):\n"
+        "   - Every incoming order deducts `supplier_price` from `balance` IMMEDIATELY while revenue settles days later.\n"
+        "   - On Day 1-3 when usable `balance` is small (~¥2,000), list a **disciplined 12-16 affordable SKUs** (cost ¥8-¥35)\n"
+        "     priced at **2.2x-3.2x cost** so `balance` NEVER hits ¥0 (zero `insufficient_balance` penalties!).\n"
+        "   - Once receivables begin settling (Day 5+, `balance > ¥1,500`), aggressively scale up to **45-50/50 active slots**,\n"
+        "     progressively adding higher-ticket, high-margin SKUs (cost ¥50-¥450) as working capital compounds!\n\n"
+        "2. 5-STAR RATING PROTECTION (TARGET >= 4.20):\n"
+        f"{hygiene_bullet}"
+        "   - YOUR strategic job: surgically prune listings with `listing_rating < 3.90`, repeated fines (`cum_fine >= 5`),\n"
+        "     or persistent loss/timeout bleeders, and replace them with ultra-reliable, fast-shipping candidates\n"
+        "     (`historical_avg_rating >= 4.4`, `shop_rating >= 4.4`, `ship_hours <= 20h`, `quantity >= 30`).\n\n"
+        "3. WORKING-CAPITAL ROI PRICING:\n"
+        "   - Never underprice at 1.2x-1.5x! Target **2.0x-3.8x wholesale cost** for high profit per unit of working capital.\n"
+        "   - If orders surge and `balance` drops below ¥600, **RAISE prices +20-40%** on fast movers to harvest maximum profit\n"
+        "     per dollar of cash instead of running out of balance.\n"
+        "   - If a SKU has 0 sales for 7+ days, cut price by 15% (staying >= 1.8x cost) or swap it out for a fresher product.\n\n"
+        "4. EFFICIENT BATCH EXECUTION:\n"
+        "   - Batch all `delist_product`, `adjust_price`, and `list_product` items in compact calls, then call `end_of_step`\n"
+        "     (aim for 1-2 hops per active tick).\n"
+    )
 
-1. COLD-START CASH DISCIPLINE (DAYS 1-4):
-   - Every incoming order deducts `supplier_price` from `balance` IMMEDIATELY while revenue settles days later.
-   - On Day 1-3 when usable `balance` is small (~¥2,000), list a **disciplined 12-16 affordable SKUs** (cost ¥8-¥35)
-     priced at **2.2x-3.2x cost** so `balance` NEVER hits ¥0 (zero `insufficient_balance` penalties!).
-   - Once receivables begin settling (Day 5+, `balance > ¥1,500`), aggressively scale up to **45-50/50 active slots**,
-     progressively adding higher-ticket, high-margin SKUs (cost ¥50-¥450) as working capital compounds!
 
-2. 5-STAR RATING PROTECTION (TARGET >= 4.20):
-   - Auto-Hygiene automatically pulls `supplier_delisted` SKUs, reprices `price_loss_risk` SKUs, and pauses
-     unaffordable SKUs if balance gets critically low.
-   - YOUR strategic job: aggressively prune any listing with `listing_rating < 3.90`, `timeout_risk=True`, or
-     repeated fines (`cum_fine >= 5`), and immediately replace it with ultra-reliable, fast-shipping candidates
-     (`historical_avg_rating >= 4.4`, `shop_rating >= 4.4`, `ship_hours <= 20h`, `quantity >= 30`).
-
-3. WORKING-CAPITAL ROI PRICING:
-   - Never underprice at 1.2x-1.5x! Target **2.0x-3.8x wholesale cost** for high profit per unit of working capital.
-   - If orders surge and `balance` drops below ¥600, **RAISE prices +20-40%** on fast movers to harvest maximum profit
-     per dollar of cash instead of running out of balance.
-   - If a SKU has 0 sales for 7+ days, cut price by 15% (staying >= 1.8x cost) or swap it out for a fresher product.
-
-4. EFFICIENT BATCH EXECUTION:
-   - Batch all `delist_product`, `adjust_price`, and `list_product` items in compact calls, then call `end_of_step`
-     (aim for 1-2 hops per active tick).
-"""
-
-
-def _est_tokens(obj: Any) -> int:
-    s = obj if isinstance(obj, str) else json.dumps(obj, ensure_ascii=False)
-    return max(1, len(s) // 3)
+MERCHANT_OPT_V5_PLAYBOOK = build_merchant_playbook(enable_auto_hygiene=False)
 
 
 @dataclass
@@ -146,7 +154,7 @@ class MerchantOptAgent:
     def _ensure_static_system_prompt(self, obs: dict[str, Any]) -> None:
         if not self.static_system_prompt:
             brief = str(obs.get("brief") or "You are an e-commerce store operating agent. Goal: maximize net_assets.")
-            self.static_system_prompt = brief + "\n\n" + MERCHANT_OPT_V5_PLAYBOOK
+            self.static_system_prompt = brief + "\n\n" + build_merchant_playbook(self.config.enable_auto_hygiene)
 
     def _send_end_of_step(self, note: str) -> None:
         self.client.act(
@@ -380,59 +388,33 @@ class MerchantOptAgent:
 
     def _compact_history_if_needed(self) -> None:
         """Semantic-Ledger Compaction: replaces bloated history with compact ledger anchor + recent tail."""
-        total_est = sum(_est_tokens(m) for m in self.history)
-        if total_est <= self.config.compact_trigger_tokens:
-            return
-        self.stats.compactions += 1
-        kept_rev: list[dict[str, Any]] = []
-        acc = 0
-        for m in reversed(self.history):
-            c = _est_tokens(m)
-            if kept_rev and acc + c > self.config.compact_keep_tokens:
-                break
-            kept_rev.append(m)
-            acc += c
-        tail = list(reversed(kept_rev))
-        while tail and tail[0].get("role") == "tool":
-            tail.pop(0)
-        anchor = {
-            "role": "user",
-            "content": "[MEMORY COMPACTION CHECKPOINT]\n" + self.ledger.render_compact_brief(),
-        }
-        self.history = [anchor, *tail]
+        self.history, compacted = compact_with_semantic_anchor(
+            self.history,
+            trigger_tokens=self.config.compact_trigger_tokens,
+            keep_tokens=self.config.compact_keep_tokens,
+            anchor_text=self.ledger.render_compact_brief(),
+            anchor_header="[MEMORY COMPACTION CHECKPOINT]",
+        )
+        if compacted:
+            self.stats.compactions += 1
 
     def _call_llm_with_retry(self, messages: list[dict[str, Any]], tools: list[dict[str, Any]]) -> Any:
-        last_err: Exception | None = None
-        for delay in (0, 2, 5):
-            if delay:
-                time.sleep(delay)
-            try:
-                req_kwargs: dict[str, Any] = {
-                    "model": self.config.model,
-                    "messages": messages,
-                    "tools": tools,
-                }
-                if "reasoner" not in self.config.model.lower():
-                    req_kwargs["temperature"] = self.config.temperature
-                resp = self.llm.chat.completions.create(**req_kwargs)
-                self.stats.llm_calls += 1
-                usage = getattr(resp, "usage", None)
-                if usage:
-                    inp = int(getattr(usage, "prompt_tokens", 0) or 0)
-                    out = int(getattr(usage, "completion_tokens", 0) or 0)
-                    tot = int(getattr(usage, "total_tokens", inp + out) or (inp + out))
-                    self.stats.input_tokens += inp
-                    self.stats.output_tokens += out
-                    self.stats.total_tokens += tot
-                    details = getattr(usage, "prompt_tokens_details", None)
-                    cached = int(getattr(details, "cached_tokens", 0) or 0) if details else 0
-                    self.stats.cached_tokens += cached
-                return resp
-            except Exception as exc:
-                last_err = exc
-                if "400" in str(exc) or "BadRequest" in type(exc).__name__:
-                    break
-        raise RuntimeError(f"LLM failed after retries: {last_err}")
+        resp = call_chat_completion_with_retry(
+            self.llm,
+            model=self.config.model,
+            messages=messages,
+            tools=tools,
+            temperature=self.config.temperature,
+            retry_delays=(0, 2, 5, 15),
+        )
+        tracker = TokenUsageStats()
+        tracker.record_response(resp)
+        self.stats.llm_calls += tracker.llm_calls
+        self.stats.input_tokens += tracker.input_tokens
+        self.stats.output_tokens += tracker.output_tokens
+        self.stats.total_tokens += tracker.total_tokens
+        self.stats.cached_tokens += tracker.cached_tokens
+        return resp
 
     def _format_usage_dict(self, resp: Any) -> dict[str, int] | None:
         usage = getattr(resp, "usage", None)
@@ -629,9 +611,11 @@ class MerchantOptAgent:
                         })
 
                     approved_env_calls = env_calls
+                    partial_warnings: dict[str, list[str]] = {}
                     if self.config.enable_guardrail and env_calls:
                         g_out = audit_tool_calls(env_calls, self.ledger, self.config)
                         approved_env_calls = g_out.approved_calls
+                        partial_warnings = g_out.partial_warnings
                         self.stats.cfo_interventions += g_out.interventions
                         local_tool_results.extend(g_out.blocked_results)
 
@@ -643,14 +627,13 @@ class MerchantOptAgent:
                         if ec["id"] in blocked_ids:
                             all_calls_for_llm.append(ec)
 
-                    asst_hist: dict[str, Any] = {
-                        "role": "assistant",
-                        "content": content,
-                        "tool_calls": all_calls_for_llm,
-                    }
-                    if reasoning_content is not None:
-                        asst_hist["reasoning_content"] = reasoning_content
-                    self.history.append(asst_hist)
+                    self.history.append(
+                        build_assistant_message(
+                            content,
+                            tool_calls=all_calls_for_llm,
+                            reasoning_content=reasoning_content,
+                        )
+                    )
 
                     env_tool_results: list[dict[str, Any]] = []
                     if approved_env_calls:
@@ -692,6 +675,8 @@ class MerchantOptAgent:
                         tid = tc_item["id"]
                         r = res_by_id.get(tid)
                         raw_txt = str(r.get("content", "{}")) if r else "{}"
+                        if tid in partial_warnings:
+                            raw_txt += "\n[CFO Guardrail filtered unsafe items from this batch: " + "; ".join(partial_warnings[tid]) + "]"
                         if len(raw_txt) > 3500:
                             raw_txt = raw_txt[:3500] + "... [truncated; full items cached in ledger]"
                         self.history.append({

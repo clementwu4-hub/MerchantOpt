@@ -84,12 +84,12 @@ class TestMerchantOptMiddlewares(unittest.TestCase):
         self.assertIn("p_bad", brief)
         self.assertIn("p_good", brief)
 
-        out = json.loads(execute_sidecar_tool("analyze_portfolio_health", {"min_margin_pct": 0.15}, ledger))
+        out = json.loads(execute_sidecar_tool("analyze_portfolio_health", {"min_markup": 1.50}, ledger))
         self.assertEqual(out["low_or_negative_margin_count"], 1)
         self.assertEqual(out["bleeders_or_fined"][0]["product_id"], "p_bad")
         self.assertEqual(out["top_winners"][0]["product_id"], "p_good")
 
-        pricing = json.loads(execute_sidecar_tool("compute_pricing_scenarios", {"supplier_price": 50.0, "ref_price": 80.0}, ledger))
+        pricing = json.loads(execute_sidecar_tool("compute_pricing_scenarios", {"supplier_price": 50.0}, ledger))
         self.assertEqual(len(pricing["scenarios"]), 6)
 
     def test_cfo_guardrail_blocks_negative_margin_and_duplicates(self) -> None:
@@ -215,6 +215,81 @@ class TestMerchantOptMiddlewares(unittest.TestCase):
         adapter.execute_tool("end_of_step", {"summary": "ok"})
         self.assertTrue(adapter.is_done())
         self.assertEqual(len(fake.acted_messages), 2)
+
+    def test_cfo_guardrail_handles_malformed_price_adjust_cap_and_partial_warnings(self) -> None:
+        cfg = HarnessConfig(min_markup_ratio=1.15, max_markup_ratio=10.0)
+        ledger = CommercialLedger()
+        ledger.ingest_tool_result(
+            "search_products",
+            {},
+            json.dumps({
+                "items": {
+                    "columns": ["product_id", "name", "supplier_id", "supplier_price"],
+                    "rows": [
+                        ["p_ok", "Good", "s1", 10.0],
+                        ["p_bad_str", "BadStr", "s1", 10.0],
+                    ],
+                }
+            }),
+        )
+        # Mixed batch: valid item + malformed string price -> approves p_ok, records partial_warnings without crashing!
+        mixed_calls = [{
+            "id": "call_mix",
+            "type": "function",
+            "function": {
+                "name": "list_product",
+                "arguments": json.dumps({
+                    "items": [
+                        {"product_id": "p_ok", "sale_price": 25.0},
+                        {"product_id": "p_bad_str", "sale_price": "¥50"},
+                    ]
+                }),
+            },
+        }]
+        res = audit_tool_calls(mixed_calls, ledger, cfg)
+        self.assertEqual(len(res.approved_calls), 1)
+        self.assertIn("call_mix", res.partial_warnings)
+        self.assertEqual(res.interventions, 1)
+
+        # adjust_price must also enforce max_markup_ratio (10x * 10 = 100 -> 999 blocked!)
+        adj_calls = [{
+            "id": "call_adj",
+            "type": "function",
+            "function": {
+                "name": "adjust_price",
+                "arguments": json.dumps({"items": [{"product_id": "p_ok", "new_price": 999.0}]}),
+            },
+        }]
+        res_adj = audit_tool_calls(adj_calls, ledger, cfg)
+        self.assertEqual(len(res_adj.approved_calls), 0)
+        self.assertEqual(len(res_adj.blocked_results), 1)
+
+    def test_ledger_ignores_failed_mutation_results(self) -> None:
+        ledger = CommercialLedger()
+        # Whole-call error must not create phantom listings
+        ledger.ingest_tool_result(
+            "list_product",
+            {"items": [{"product_id": "p_err", "sale_price": 50.0}]},
+            json.dumps({"error": "out of stock"}),
+        )
+        self.assertNotIn("p_err", ledger.active_listings)
+
+        # Per-item failure only omits failed SKU, keeps succeeded SKU
+        ledger.ingest_tool_result(
+            "list_product",
+            {"items": [{"product_id": "p_ok", "sale_price": 50.0}, {"product_id": "p_fail", "sale_price": 60.0}]},
+            json.dumps({"ok": True, "failed": [{"product_id": "p_fail", "reason": "delisted"}]}),
+        )
+        self.assertIn("p_ok", ledger.active_listings)
+        self.assertNotIn("p_fail", ledger.active_listings)
+
+    def test_playbook_accurately_reflects_auto_hygiene_toggle(self) -> None:
+        from merchant_opt.agent import build_merchant_playbook
+
+        pb_off = build_merchant_playbook(enable_auto_hygiene=False)
+        pb_on = build_merchant_playbook(enable_auto_hygiene=True)
+        self.assertIn("Auto-Hygiene is OFF", pb_off)
+        self.assertIn("Auto-Hygiene is ENABLED", pb_on)
 
 
 if __name__ == "__main__":

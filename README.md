@@ -4,7 +4,7 @@
   <strong>English</strong> | <a href="README_ZH.md">简体中文</a>
 </p>
 
-[![Version](https://img.shields.io/badge/Version-v1.0.0-blue.svg)](pyproject.toml)
+[![Version](https://img.shields.io/badge/Version-v1.1.0-blue.svg)](pyproject.toml)
 [![License](https://img.shields.io/badge/License-Apache--2.0-green.svg)](LICENSE)
 [![MerchantBench](https://img.shields.io/badge/Benchmark%201-MerchantBench%20(1688%20%C3%97%20ZJU)-orange.svg)](https://github.com/KhanCold/merchantbench)
 [![Vending-Bench](https://img.shields.io/badge/Benchmark%202-Prosus%20Vending--Bench%20v3-brightgreen.svg)](https://github.com/ProsusAI/vending-bench)
@@ -17,7 +17,14 @@
 
 > **Strict Scientific Integrity**: Zero lines modified in either upstream benchmark repository (`benchmarks/merchantbench/` and `benchmarks/vending_bench/` remain read-only). Zero access to hidden simulator internals (`engine.s`, elasticity tables, or future seeds). Every middleware operates strictly on public tool outputs and observations.
 
-📊 **Interactive Evaluation Dashboard**: Run `scripts/build_merchantopt_dashboard.py` to generate and open [`reports/merchantopt_dashboard.html`](reports/merchantopt_dashboard.html).
+📊 **Interactive Evaluation Dashboard**: Run `scripts/build_merchantopt_dashboard.py` (or `merchant-opt dashboard`) to generate [`reports/merchantopt_dashboard.html`](reports/merchantopt_dashboard.html), or regenerate the static charts below via `scripts/build_readme_charts.py`.
+
+<p align="center">
+  <img src="assets/vendingbench_results.svg" alt="Prosus Vending-Bench v3 Cross-Model & Multi-Seed Results" width="100%" />
+</p>
+<p align="center">
+  <img src="assets/merchantbench_results.svg" alt="MerchantBench 30d SOTA, 5-Way Ablation & 90d Endurance" width="100%" />
+</p>
 
 ---
 
@@ -102,12 +109,13 @@ Proving **model-agnostic multiplicative scaling** across both a fast chat model 
 
 ```text
 ┌──────────────────────────────────────────────────────────────────────────┐
-│                      MerchantOpt Core Harness (v1.0)                     │
+│                      MerchantOpt Core Layer (v1.1)                       │
+│  src/merchant_opt/core/: llm.py (retry/cache/reasoning) · compaction.py  │
 │                                                                          │
 │  [1] Static Immutable System Prefix  ──▶ 92.8%–98.0% KV Prefix Cache     │
 │  [2] Structured Commercial Ledger    ──▶ Zero-leakage memory + Compaction│
 │  [3] Dynamic ROP & Margin Telemetry  ──▶ Velocity, cover-days, marketing │
-│  [4] CFO & Operational Guardrail     ──▶ Blocks below-cost/rent/no-ops   │
+│  [4] CFO & Operational Guardrail     ──▶ Safe parsing, caps & feedback   │
 │  [5] Event Triage, Watchdog & Hydrate──▶ 0-token calm skips & pre-fetch  │
 │  [6] Native Reasoning Model Support  ──▶ Append-only reasoning_content   │
 └───────────────────────────────┬──────────────────────────────────────────┘
@@ -134,8 +142,10 @@ cp .env.example .env
 git clone --depth 1 https://github.com/KhanCold/merchantbench.git benchmarks/merchantbench
 git clone --depth 1 https://github.com/ProsusAI/vending-bench.git benchmarks/vending_bench
 
-# 3. Run all 12 unit tests (no API key required)
+# 3. Run all 19 unit tests (no API key required)
 python -m unittest discover -s tests -p "test_*.py" -v
+# Or via unified CLI (after `pip install -e .` or `PYTHONPATH=src`):
+python -m merchant_opt.cli info
 
 # 4. Run MerchantBench evaluations & ablation suites
 python scripts/run_merchantbench_compare.py --agent merchant_opt --horizon-days 30 --seed 42

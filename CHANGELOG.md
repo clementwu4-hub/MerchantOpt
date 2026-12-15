@@ -2,6 +2,20 @@
 
 All notable changes to **MerchantOpt** are documented in this file.
 
+## [1.1.0] - 2026-12-15
+
+### Added
+- **Shared Core Infrastructure (`src/merchant_opt/core/`)**: Extracted unified `core.llm` (`TokenUsageStats`, `build_assistant_message`, `call_chat_completion_with_retry` with automatic reasoning-model temperature handling) and `core.compaction` (`estimate_tokens`, `compact_with_semantic_anchor`), removing duplicated harness plumbing across `MerchantOptAgent` and `VendingOptRunner`.
+- **Unified CLI (`src/merchant_opt/cli.py`)**: Registered `merchant-opt` console script (`info`, `test`, `dashboard`).
+- **GitHub README Hero Charts (`assets/`)**: Added zero-dependency vector SVG generator (`scripts/build_readme_charts.py`) producing dark-mode `assets/vendingbench_results.svg` and `assets/merchantbench_results.svg` embedded directly in `README.md` & `README_ZH.md`.
+- **Expanded Regression Test Suite**: Added `tests/test_core.py` and expanded `tests/test_merchant_opt.py` to **19 deterministic unit tests** verified in clean CI without `benchmarks/merchantbench`.
+
+### Fixed
+- **Auto-Hygiene Prompt Consistency (`src/merchant_opt/agent.py`)**: Replaced static playbook text with `build_merchant_playbook(enable_auto_hygiene)` so default mode (`enable_auto_hygiene=False`) accurately instructs the LLM to handle `supplier_delisted` and `price_loss_risk` SKUs itself.
+- **CFO Guardrail Robustness (`src/merchant_opt/guardrail.py`)**: Added safe numeric parsing (`_safe_float`) to prevent `ValueError` crashes on malformed model strings, added `max_markup_ratio` cap to `adjust_price`, and surfaced `partial_warnings` back to the LLM when mixed batches are partially filtered.
+- **Ledger Mutation Integrity (`src/merchant_opt/ledger.py`)**: Guarded `list_product`, `adjust_price`, and `delist_product` ingestion against top-level and per-item environment errors to prevent phantom active listings; removed unused dead `strategic_notes` field.
+- **Reasoning-Model Timeout Parity (`src/merchant_opt/config.py`)**: Unified default `HarnessConfig.timeout` to `180.0s`.
+
 ## [1.0.0] - 2026-12-14
 
 ### Added

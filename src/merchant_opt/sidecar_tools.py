@@ -66,7 +66,7 @@ SIDECAR_TOOL_SCHEMAS: list[dict[str, Any]] = [
             "name": "query_memory_ledger",
             "description": (
                 "[Local Sidecar Tool] Query long-term agent memory: supplier incident history, "
-                "previously delisted toxic SKUs, and recent strategic reflections."
+                "previously delisted toxic SKUs, and recent supply-chain anomalies."
             ),
             "parameters": {
                 "type": "object",

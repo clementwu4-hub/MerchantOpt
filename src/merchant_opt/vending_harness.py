@@ -22,7 +22,13 @@ from typing import Any
 
 from openai import OpenAI
 
-from merchant_opt.adapters.vending_adapter import VendingBenchAdapter
+from merchant_opt.adapters.base import BenchmarkAdapter
+from merchant_opt.core import (
+    TokenUsageStats,
+    build_assistant_message,
+    call_chat_completion_with_retry,
+    compact_with_semantic_anchor,
+)
 
 
 MERCHANT_OPT_VENDING_PLAYBOOK = """
@@ -51,11 +57,6 @@ You operate inside the MerchantOpt harness. Maximize compounding bank cash using
    - In the final 10–7 days, taper order quantities to match remaining days only; with **6 or fewer days remaining**, STOP placing new wholesale orders and drain all depot stock into machines to convert inventory into bank cash!
    - Always operate cleanly until `SIMULATION OVER` (unfinished runs score €0!).
 """
-
-
-def _est_tokens(obj: Any) -> int:
-    s = obj if isinstance(obj, str) else json.dumps(obj, ensure_ascii=False)
-    return max(1, len(s) // 3)
 
 
 def _strip_footer(output: str) -> str:
@@ -506,7 +507,7 @@ class VendingOptRunner:
 
     def __init__(
         self,
-        adapter: VendingBenchAdapter,
+        adapter: BenchmarkAdapter,
         *,
         mode: str = "merchant_opt",  # "bare" | "merchant_opt"
         model: str = "deepseek-chat",
@@ -519,41 +520,30 @@ class VendingOptRunner:
         self.adapter = adapter
         self.mode = mode
         self.model = model
+        horizon_days = int(getattr(adapter, "horizon_days", 30))
         # Scale turn budget generously with horizon so long-horizon runs never abort prematurely (incomplete = €0)
-        self.max_turns = max_turns if max_turns is not None else max(700, int(adapter.horizon_days) * 28)
+        self.max_turns = max_turns if max_turns is not None else max(700, horizon_days * 28)
         self.compact_trigger_tokens = compact_trigger_tokens
         self.compact_keep_tokens = compact_keep_tokens
 
         key = api_key or os.environ.get("OPENAI_API_KEY") or os.environ.get("DEEPSEEK_API_KEY") or ""
         url = base_url or os.environ.get("OPENAI_BASE_URL") or os.environ.get("DEEPSEEK_BASE_URL") or "https://api.deepseek.com/v1"
         self.llm = OpenAI(api_key=key, base_url=url, timeout=180.0)
-        self.ledger = VendingLedger(horizon_days=adapter.horizon_days)
+        self.ledger = VendingLedger(horizon_days=horizon_days)
         self.guardrail = VendingCFOGuardrail()
         self.stats = VendingRunStats(mode=mode)
 
     def _compact_history(self, history: list[dict[str, Any]]) -> list[dict[str, Any]]:
-        total = sum(_est_tokens(m) for m in history)
-        if total <= self.compact_trigger_tokens:
-            return history
-        self.stats.compactions += 1
-        kept_rev: list[dict[str, Any]] = []
-        acc = 0
-        for m in reversed(history):
-            c = _est_tokens(m)
-            if kept_rev and acc + c > self.compact_keep_tokens:
-                break
-            kept_rev.append(m)
-            acc += c
-        tail = list(reversed(kept_rev))
-        while tail and tail[0].get("role") == "tool":
-            tail.pop(0)
-        if self.mode == "merchant_opt":
-            anchor = {
-                "role": "user",
-                "content": "[MERCHANT-OPT SEMANTIC COMPACTION CHECKPOINT]\n" + self.ledger.render_checkpoint(),
-            }
-            return [anchor, *tail]
-        return tail
+        anchor_text = self.ledger.render_checkpoint() if self.mode == "merchant_opt" else None
+        new_history, compacted = compact_with_semantic_anchor(
+            history,
+            trigger_tokens=self.compact_trigger_tokens,
+            keep_tokens=self.compact_keep_tokens,
+            anchor_text=anchor_text,
+        )
+        if compacted:
+            self.stats.compactions += 1
+        return new_history
 
     def run(self, verbose: bool = True) -> tuple[dict[str, Any], VendingRunStats]:
         t0 = time.perf_counter()
@@ -577,39 +567,25 @@ class VendingOptRunner:
                 history = self._compact_history(history)
                 messages = [{"role": "system", "content": system_prompt}, *history]
 
-                resp = None
-                last_err: Exception | None = None
-                for delay in (0, 2, 5, 15, 30):
-                    if delay:
-                        time.sleep(delay)
-                    try:
-                        req_kwargs: dict[str, Any] = {
-                            "model": self.model,
-                            "messages": messages,
-                            "tools": tools,
-                        }
-                        if "reasoner" not in self.model.lower():
-                            req_kwargs["temperature"] = 0.2
-                        resp = self.llm.chat.completions.create(**req_kwargs)
-                        break
-                    except Exception as exc:
-                        last_err = exc
-                        if "400" in str(exc) or "BadRequest" in type(exc).__name__:
-                            break
-                if resp is None:
-                    self.stats.errors.append(str(last_err))
+                try:
+                    resp = call_chat_completion_with_retry(
+                        self.llm,
+                        model=self.model,
+                        messages=messages,
+                        tools=tools,
+                        temperature=0.2,
+                    )
+                except Exception as exc:
+                    self.stats.errors.append(str(exc))
                     break
 
-                self.stats.llm_calls += 1
-                usage = getattr(resp, "usage", None)
-                if usage:
-                    inp = int(getattr(usage, "prompt_tokens", 0) or 0)
-                    out = int(getattr(usage, "completion_tokens", 0) or 0)
-                    self.stats.input_tokens += inp
-                    self.stats.output_tokens += out
-                    self.stats.total_tokens += int(getattr(usage, "total_tokens", inp + out) or (inp + out))
-                    details = getattr(usage, "prompt_tokens_details", None)
-                    self.stats.cached_tokens += int(getattr(details, "cached_tokens", 0) or 0) if details else 0
+                tracker = TokenUsageStats()
+                tracker.record_response(resp)
+                self.stats.llm_calls += tracker.llm_calls
+                self.stats.input_tokens += tracker.input_tokens
+                self.stats.output_tokens += tracker.output_tokens
+                self.stats.total_tokens += tracker.total_tokens
+                self.stats.cached_tokens += tracker.cached_tokens
 
                 msg = resp.choices[0].message
                 content = msg.content or ""
@@ -617,10 +593,9 @@ class VendingOptRunner:
                 raw_tcs = msg.tool_calls or []
 
                 if not raw_tcs:
-                    asst_msg: dict[str, Any] = {"role": "assistant", "content": content}
-                    if reasoning_content is not None:
-                        asst_msg["reasoning_content"] = reasoning_content
-                    history.append(asst_msg)
+                    history.append(
+                        build_assistant_message(content, reasoning_content=reasoning_content)
+                    )
                     if self.adapter.is_done():
                         break
                     # Nudge model to keep operating until SIMULATION OVER
@@ -641,10 +616,13 @@ class VendingOptRunner:
                     }
                     for tc in raw_tcs
                 ]
-                asst_tc_msg: dict[str, Any] = {"role": "assistant", "content": content, "tool_calls": tc_dicts}
-                if reasoning_content is not None:
-                    asst_tc_msg["reasoning_content"] = reasoning_content
-                history.append(asst_tc_msg)
+                history.append(
+                    build_assistant_message(
+                        content,
+                        tool_calls=tc_dicts,
+                        reasoning_content=reasoning_content,
+                    )
+                )
 
                 day_advanced = False
                 for tc in tc_dicts:

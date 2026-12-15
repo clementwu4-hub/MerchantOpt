@@ -4,7 +4,7 @@
   <a href="README.md">English</a> | <strong>简体中文</strong>
 </p>
 
-[![Version](https://img.shields.io/badge/Version-v1.0.0-blue.svg)](pyproject.toml)
+[![Version](https://img.shields.io/badge/Version-v1.1.0-blue.svg)](pyproject.toml)
 [![License](https://img.shields.io/badge/License-Apache--2.0-green.svg)](LICENSE)
 [![MerchantBench](https://img.shields.io/badge/Benchmark%201-MerchantBench%20(1688%20%C3%97%20ZJU)-orange.svg)](https://github.com/KhanCold/merchantbench)
 [![Vending-Bench](https://img.shields.io/badge/Benchmark%202-Prosus%20Vending--Bench%20v3-brightgreen.svg)](https://github.com/ProsusAI/vending-bench)
@@ -17,7 +17,14 @@
 
 > **科研诚信红线**：一行不改官方基准仓库（`benchmarks/merchantbench/` 与 `benchmarks/vending_bench/` 严格只读，0 修改），零读取内部仿真状态（零先知泄露），所有中间件严格基于公开工具输出构建。
 
-📊 **交互式全量评测看板**：运行 `scripts/build_merchantopt_dashboard.py` 生成并在浏览器打开 [`reports/merchantopt_dashboard.html`](reports/merchantopt_dashboard.html)。
+📊 **交互式全量评测看板**：运行 `scripts/build_merchantopt_dashboard.py`（或 `merchant-opt dashboard`）生成 [`reports/merchantopt_dashboard.html`](reports/merchantopt_dashboard.html)，或通过 `scripts/build_readme_charts.py` 刷新下方高清矢量战报图：
+
+<p align="center">
+  <img src="assets/vendingbench_results.svg" alt="Prosus Vending-Bench v3 跨模型与多种子实测结果" width="100%" />
+</p>
+<p align="center">
+  <img src="assets/merchantbench_results.svg" alt="MerchantBench 30天3.08倍与五组消融及90天长周期结果" width="100%" />
+</p>
 
 ---
 
@@ -110,8 +117,10 @@ Copy-Item .env.example .env
 git clone --depth 1 https://github.com/KhanCold/merchantbench.git benchmarks/merchantbench
 git clone --depth 1 https://github.com/ProsusAI/vending-bench.git benchmarks/vending_bench
 
-# 3. 运行全部 12 项跨基准单元测试（零 API 消耗）
+# 3. 运行全部 19 项跨基准单元测试（零 API 消耗）
 .venv\Scripts\python.exe -m unittest discover -s tests -p "test_*.py" -v
+# 查看统一 CLI 与双基准就绪状态
+$env:PYTHONPATH = "src"; .venv\Scripts\python.exe -m merchant_opt.cli info
 
 # 4. 运行双基准实测、多种子、跨模型与 90 天耐力压测
 .venv\Scripts\python.exe scripts\run_merchantbench_compare.py --agent merchant_opt --horizon-days 30 --seed 42

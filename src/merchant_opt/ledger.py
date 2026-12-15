@@ -68,6 +68,26 @@ def _unpack_compact_table(obj: Any) -> list[dict[str, Any]]:
     return []
 
 
+def _extract_failed_product_ids(data: dict[str, Any]) -> set[str]:
+    """Collect any per-item failed product_ids from MerchantBench batch mutation responses."""
+    failed: set[str] = set()
+    for key in ("failed", "errors", "rejected"):
+        entries = data.get(key)
+        if isinstance(entries, list):
+            for e in entries:
+                if isinstance(e, dict) and e.get("product_id"):
+                    failed.add(str(e["product_id"]))
+                elif isinstance(e, str):
+                    failed.add(e)
+    results = data.get("results")
+    if isinstance(results, list):
+        for r in results:
+            if isinstance(r, dict) and r.get("product_id"):
+                if r.get("ok") is False or r.get("success") is False or r.get("error"):
+                    failed.add(str(r["product_id"]))
+    return failed
+
+
 @dataclass
 class CommercialLedger:
     """Persistent, zero-leakage agent-side business memory."""
@@ -83,7 +103,6 @@ class CommercialLedger:
     supplier_incidents: dict[str, list[dict[str, Any]]] = field(default_factory=dict)
     recent_anomalies: list[dict[str, Any]] = field(default_factory=list)
     active_anomaly_rows: list[dict[str, Any]] = field(default_factory=list)
-    strategic_notes: list[str] = field(default_factory=list)
 
     def ingest_observation(self, obs: dict[str, Any]) -> None:
         tk = obs.get("tick") or {}
@@ -252,10 +271,16 @@ class CommercialLedger:
                 self.recent_anomalies = self.recent_anomalies[-30:]
 
         elif tool_name == "list_product":
+            if data.get("error") or data.get("ok") is False or data.get("blocked_by_cfo_guardrail"):
+                return
+            failed_ids = _extract_failed_product_ids(data)
             for item in args.get("items") or []:
                 pid = str(item.get("product_id") or "")
-                sp = float(item.get("sale_price") or 0.0)
-                if pid:
+                try:
+                    sp = float(item.get("sale_price") or 0.0)
+                except (TypeError, ValueError):
+                    sp = 0.0
+                if pid and sp > 0 and pid not in failed_ids:
                     cat = self.catalog_cache.get(pid)
                     self.active_listings[pid] = ActiveListingMemory(
                         product_id=pid,
@@ -269,16 +294,25 @@ class CommercialLedger:
             self.active_count = len(self.active_listings)
 
         elif tool_name == "adjust_price":
+            if data.get("error") or data.get("ok") is False or data.get("blocked_by_cfo_guardrail"):
+                return
+            failed_ids = _extract_failed_product_ids(data)
             for item in args.get("items") or []:
                 pid = str(item.get("product_id") or "")
-                np = float(item.get("new_price") or 0.0)
-                if pid in self.active_listings and np > 0:
+                try:
+                    np = float(item.get("new_price") or 0.0)
+                except (TypeError, ValueError):
+                    np = 0.0
+                if pid in self.active_listings and np > 0 and pid not in failed_ids:
                     self.active_listings[pid].sale_price = np
 
         elif tool_name == "delist_product":
+            if data.get("error") or data.get("ok") is False or data.get("blocked_by_cfo_guardrail"):
+                return
+            failed_ids = _extract_failed_product_ids(data)
             for item in args.get("items") or []:
                 pid = str(item.get("product_id") or "")
-                if pid:
+                if pid and pid not in failed_ids:
                     prev = self.active_listings.pop(pid, None)
                     self.delisted_history[pid] = {
                         "day": self.current_day,

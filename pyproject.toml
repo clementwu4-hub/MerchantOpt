@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "merchant-opt"
-version = "1.0.0"
+version = "1.1.0"
 description = "Model-agnostic, zero-oracle-leakage open-source commercial agent optimization harness evaluated on MerchantBench and Prosus Vending-Bench v3"
 readme = "README.md"
 license = { text = "Apache-2.0" }
@@ -39,6 +39,7 @@ dependencies = [
 dev = ["pytest>=8.0"]
 
 [project.scripts]
+merchant-opt = "merchant_opt.cli:main"
 merchant-opt-submit = "merchant_opt.submission_entry:main"
 
 [tool.setuptools.packages.find]

@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="420" viewBox="0 0 1120 420">
+<defs>
+  <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#0b1120"/>
+    <stop offset="100%" stop-color="#111c33"/>
+  </linearGradient>
+</defs>
+<rect width="1120" height="420" rx="16" fill="url(#bg2)" stroke="#1e293b" stroke-width="1.5"/>
+<text x="28" y="38" fill="#f8fafc" font-family="Segoe UI,Inter,Arial,sans-serif" font-size="19" font-weight="700">MerchantBench (1688 × ZJU) · 3.08× 30d SOTA, 5-Way Ablation &amp; 90d Endurance</text>
+<text x="28" y="59" fill="#94a3b8" font-family="Segoe UI,Inter,Arial,sans-serif" font-size="12.5">Untouched official HTTP SDK &amp; eval/scoring.py · Same deepseek-chat backbone · 96.4%–97.5% KV Prefix Cache</text>
+<rect x="24" y="76" width="528" height="322" rx="12" fill="#131c31" stroke="#24324d" stroke-width="1"/>
+<text x="42" y="102" fill="#e2e8f0" font-family="Segoe UI,Inter,Arial,sans-serif" font-size="14" font-weight="700">30-Day Net Assets Evolution (seed=42 · Start ¥3,000)</text>
+<text x="42" y="143" fill="#f8fafc" font-family="Segoe UI,Inter,Arial,sans-serif" font-size="12" font-weight="700">MerchantOpt v0.5 (Default)</text>
+<rect x="214" y="132" width="219.0" height="15" rx="4" fill="#10b981"/>
+<text x="441.0" y="143" fill="#34d399" font-family="Segoe UI,Inter,Arial,sans-serif" font-size="11.5" font-weight="700">¥521,958 (3.08× ReAct)</text>
+<text x="42" y="179" fill="#cbd5e1" font-family="Segoe UI,Inter,Arial,sans-serif" font-size="12" font-weight="500">MerchantOpt v0.4</text>
+<rect x="214" y="168" width="127.2" height="15" rx="4" fill="#38bdf8"/>
+<text x="349.2" y="179" fill="#e2e8f0" font-family="Segoe UI,Inter,Arial,sans-serif" font-size="11.5" font-weight="700">¥303,168 (1.79×)</text>
+<text x="42" y="215" fill="#cbd5e1" font-family="Segoe UI,Inter,Arial,sans-serif" font-size="12" font-weight="500">MerchantOpt v0.3</text>
+<rect x="214" y="204" width="125.4" height="15" rx="4" fill="#60a5fa"/>
+<text x="347.4" y="215" fill="#e2e8f0" font-family="Segoe UI,Inter,Arial,sans-serif" font-size="11.5" font-weight="700">¥298,874 (1.76×)</text>
+<text x="42" y="251" fill="#cbd5e1" font-family="Segoe UI,Inter,Arial,sans-serif" font-size="12" font-weight="500">Official ReAct 160k</text>
+<rect x="214" y="240" width="71.1" height="15" rx="4" fill="#f59e0b"/>
+<text x="293.1" y="251" fill="#e2e8f0" font-family="Segoe UI,Inter,Arial,sans-serif" font-size="11.5" font-weight="700">¥169,490 (1.00× Base)</text>
+<text x="42" y="287" fill="#cbd5e1" font-family="Segoe UI,Inter,Arial,sans-serif" font-size="12" font-weight="500">MerchantOpt v0.1</text>
+<rect x="214" y="276" width="6.0" height="15" rx="4" fill="#64748b"/>
+<text x="228.0" y="287" fill="#e2e8f0" font-family="Segoe UI,Inter,Arial,sans-serif" font-size="11.5" font-weight="700">¥9,244 (0% Cache)</text>
+<text x="42" y="323" fill="#cbd5e1" font-family="Segoe UI,Inter,Arial,sans-serif" font-size="12" font-weight="500">Official rule_based</text>
+<rect x="214" y="312" width="6.0" height="15" rx="4" fill="#fb7185"/>
+<text x="228.0" y="323" fill="#e2e8f0" font-family="Segoe UI,Inter,Arial,sans-serif" font-size="11.5" font-weight="700">¥3,658 (Died)</text>
+<rect x="42" y="348" width="492" height="36" rx="8" fill="rgba(56,189,248,0.12)" stroke="rgba(56,189,248,0.35)"/>
+<text x="56" y="370" fill="#7dd3fc" font-family="Segoe UI,Inter,Arial,sans-serif" font-size="12.5" font-weight="700">90d Long-Horizon (2,160h): ¥3,108,957.89 (1,036×) · Alive · 25 CFO Saves · 96.4% Cache</text>
+<rect x="570" y="76" width="526" height="322" rx="12" fill="#131c31" stroke="#24324d" stroke-width="1"/>
+<text x="588" y="102" fill="#e2e8f0" font-family="Segoe UI,Inter,Arial,sans-serif" font-size="14" font-weight="700">5-Way Module Ablation (seed=42 · Profit vs Rating)</text>
+<text x="588" y="121" fill="#fbbf24" font-family="Segoe UI,Inter,Arial,sans-serif" font-size="12" font-weight="600">Ledger+Watchdog alone drives +¥325,966 (+166.3%)</text>
+<text x="588" y="159" fill="#cbd5e1" font-family="Segoe UI,Inter,Arial,sans-serif" font-size="12" font-weight="600">v0.5 Default (-Hygiene)</text>
+<rect x="752" y="148" width="209.7" height="15" rx="4" fill="#10b981"/>
+<text x="969.7" y="159" fill="#f8fafc" font-family="Segoe UI,Inter,Arial,sans-serif" font-size="11.5" font-weight="700">¥521,958 · ★3.736</text>
+<text x="588" y="199" fill="#cbd5e1" font-family="Segoe UI,Inter,Arial,sans-serif" font-size="12" font-weight="600">-EventTriage (922s)</text>
+<rect x="752" y="188" width="123.6" height="15" rx="4" fill="#38bdf8"/>
+<text x="883.6" y="199" fill="#f8fafc" font-family="Segoe UI,Inter,Arial,sans-serif" font-size="11.5" font-weight="700">¥307,647 · ★3.773</text>
+<text x="588" y="239" fill="#cbd5e1" font-family="Segoe UI,Inter,Arial,sans-serif" font-size="12" font-weight="600">-AutoHydration</text>
+<rect x="752" y="228" width="107.0" height="15" rx="4" fill="#60a5fa"/>
+<text x="867.0" y="239" fill="#f8fafc" font-family="Segoe UI,Inter,Arial,sans-serif" font-size="11.5" font-weight="700">¥266,304 · ★3.794</text>
+<text x="588" y="279" fill="#cbd5e1" font-family="Segoe UI,Inter,Arial,sans-serif" font-size="12" font-weight="600">v0.5 +AutoHygiene</text>
+<rect x="752" y="268" width="79.6" height="15" rx="4" fill="#a78bfa"/>
+<text x="839.6" y="279" fill="#f8fafc" font-family="Segoe UI,Inter,Arial,sans-serif" font-size="11.5" font-weight="700">¥198,055 · ★3.831 MAX</text>
+<text x="588" y="319" fill="#cbd5e1" font-family="Segoe UI,Inter,Arial,sans-serif" font-size="12" font-weight="600">-Ledger+Watchdog</text>
+<rect x="752" y="308" width="78.7" height="15" rx="4" fill="#fb7185"/>
+<text x="838.7" y="319" fill="#f8fafc" font-family="Segoe UI,Inter,Arial,sans-serif" font-size="11.5" font-weight="700">¥195,992 · ★3.723</text>
+<rect x="588" y="348" width="490" height="36" rx="8" fill="rgba(167,139,250,0.12)" stroke="rgba(167,139,250,0.35)"/>
+<text x="602" y="370" fill="#ddd6fe" font-family="Segoe UI,Inter,Arial,sans-serif" font-size="12" font-weight="600">Pareto Frontier: +AutoHygiene peaks Rating (3.831) · Default peaks Assets (¥522k)</text>
+</svg>
